@@ -218,27 +218,27 @@ public class BlockInteractEvents {
         return false;
     }
 
-    public static boolean preventFallOn(Entity entity, double heightDifference, boolean onGround, BlockState landedState, BlockPos landedPosition) {
+    public static boolean preventFallOn(Entity entity, BlockState onState, BlockPos pos) {
         if (entity.level().isClientSide())
             return false;
         if (entity instanceof ServerPlayer) {
-            Identifier perm = InteractionOverrideManager.getInstance().getBlockInteract(landedState.getBlock());
+            Identifier perm = InteractionOverrideManager.getInstance().getBlockInteract(onState.getBlock());
             if (perm == null || !perm.equals(BuiltinPermission.TRAMPLE))
                 return false;
             ClaimStorage storage = ClaimStorage.get((ServerLevel) entity.level());
-            IPermissionContainer claim = storage.getForPermissionCheck(landedPosition);
+            IPermissionContainer claim = storage.getForPermissionCheck(pos);
             if (claim == null)
                 return false;
-            return !claim.canInteract((ServerPlayer) entity, perm, landedPosition, true);
+            return !claim.canInteract((ServerPlayer) entity, perm, pos, true);
         } else if (entity instanceof Projectile) {
             Entity owner = ((Projectile) entity).getOwner();
             if (owner instanceof ServerPlayer) {
-                Identifier perm = InteractionOverrideManager.getInstance().getBlockInteract(landedState.getBlock());
+                Identifier perm = InteractionOverrideManager.getInstance().getBlockInteract(onState.getBlock());
                 if (perm == null || !perm.equals(BuiltinPermission.TRAMPLE))
                     return false;
                 ClaimStorage storage = ClaimStorage.get((ServerLevel) entity.level());
-                IPermissionContainer claim = storage.getForPermissionCheck(landedPosition);
-                return !claim.canInteract((ServerPlayer) owner, perm, landedPosition, true);
+                IPermissionContainer claim = storage.getForPermissionCheck(pos);
+                return !claim.canInteract((ServerPlayer) owner, perm, pos, true);
             }
         }
         return false;

@@ -162,7 +162,7 @@ public class ClaimMenuScreenHandler extends ServerOnlyScreenHandler<Claim> {
                             storage.deleteClaim(this.data, true, PlayerClaimData.get(player).getClaimMode(), player.level());
                             player.closeContainer();
                             player.sendSystemMessage(ClaimUtils.translatedText("flan.deleteClaim", ChatFormatting.RED), false);
-                            ServerScreenHelper.playSongToPlayer(player, SoundEvents.ANVIL_PLACE, 1, 1f);
+                            SoundEvents.ANVIL.placeSound().ifPresent(evt -> ServerScreenHelper.playSongToPlayer(player, evt, 1, 1f));
                         } else {
                             player.closeContainer();
                             player.level().getServer().execute(() -> ClaimMenuScreenHandler.openClaimMenu(player, this.data));

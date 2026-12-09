@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class ConfigUpdater {
 
@@ -101,7 +102,7 @@ public class ConfigUpdater {
 
             if (buySellHandler.has("ingredient") || buySellHandler.has("sellIngredient")) {
                 Ingredient legacy = buySellHandler.has("ingredient") ? Ingredient.CODEC.parse(ops, buySellHandler.get("ingredient"))
-                                                                       .getOrThrow() : Ingredient.of();
+                                                                       .getOrThrow() : Ingredient.of(Stream.of());
                 legacy = buySellHandler.has("sellIngredient") ? Ingredient.CODEC.parse(ops, buySellHandler.get("sellIngredient"))
                                                                 .getOrThrow() : legacy;
                 Optional<ItemStack> stack = legacy.items().map(ItemStack::new).findFirst();

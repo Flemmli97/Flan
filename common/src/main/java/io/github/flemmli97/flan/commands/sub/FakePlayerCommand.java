@@ -13,8 +13,8 @@ import io.github.flemmli97.flan.player.PlayerClaimData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -23,11 +23,11 @@ import java.util.UUID;
 
 public class FakePlayerCommand {
 
-    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder) {
+    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder, CommandClaim.Requirements<CommandSourceStack> requirements) {
         builder.then(Commands.literal("fakePlayer").executes(FakePlayerCommand::toggleFakePlayer)
-                .then(Commands.literal("add").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_FAKE_PLAYER)).then(Commands.argument("uuid", UuidArgument.uuid()).executes(FakePlayerCommand::addFakePlayer)))
-                .then(Commands.literal("remove").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_FAKE_PLAYER))
-                        .then(Commands.argument("uuid", UuidArgument.uuid()).suggests((context, build) -> {
+                .then(Commands.literal("add").requires(requirements.check(PermissionNodeHandler.CMD_FAKE_PLAYER)).then(Commands.argument("uuid", UuidArgument.uuid()).executes(FakePlayerCommand::addFakePlayer)))
+                .then(Commands.literal("remove").requires(requirements.check(PermissionNodeHandler.CMD_FAKE_PLAYER))
+                        .then(Commands.argument("uuid", UuidArgument.uuid()).suggests(CommandClaim.wrap((context, build) -> {
                             List<String> list = new ArrayList<>();
                             CommandSourceStack src = context.getSource();
                             ClaimStorage storage = ClaimStorage.get(src.getLevel());
@@ -35,8 +35,8 @@ public class FakePlayerCommand {
                             if (claim != null && claim.canInteract(src.getPlayerOrException(), BuiltinPermission.EDITPERMS, src.getPlayerOrException().blockPosition())) {
                                 list = claim.getAllowedFakePlayerUUID();
                             }
-                            return SharedSuggestionProvider.suggest(list, build);
-                        }).executes(FakePlayerCommand::removeFakePlayer))));
+                            return SuggestionContext.suggest(list, build);
+                        })).executes(FakePlayerCommand::removeFakePlayer))));
     }
 
     private static int toggleFakePlayer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

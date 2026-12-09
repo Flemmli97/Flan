@@ -28,7 +28,7 @@ public class ServerEvents {
     }
 
     public static void commands(RegisterCommandsEvent event) {
-        CommandClaim.register(event.getDispatcher(), event.getBuildContext(), false);
+        CommandClaim.register(event.getDispatcher(), CommandClaim.Requirements.VANILLA);
     }
 
     public static void savePlayer(PlayerEvent.SaveToFile event) {

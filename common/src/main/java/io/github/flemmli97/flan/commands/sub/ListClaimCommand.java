@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.flemmli97.flan.claim.Claim;
 import io.github.flemmli97.flan.claim.ClaimStorage;
 import io.github.flemmli97.flan.claim.ClaimUtils;
+import io.github.flemmli97.flan.commands.CommandClaim;
 import io.github.flemmli97.flan.config.ConfigHandler;
 import io.github.flemmli97.flan.platform.integration.permissions.PermissionNodeHandler;
 import io.github.flemmli97.flan.player.OfflinePlayerData;
@@ -28,10 +29,10 @@ import java.util.UUID;
 
 public class ListClaimCommand {
 
-    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder) {
-        builder.then(Commands.literal("list").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_LIST)).executes(ListClaimCommand::listClaims).then(Commands.argument("player", GameProfileArgument.gameProfile()).requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_LIST_ALL, true))
+    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder, CommandClaim.Requirements<CommandSourceStack> requirements) {
+        builder.then(Commands.literal("list").requires(requirements.check(PermissionNodeHandler.CMD_LIST)).executes(ListClaimCommand::listClaims).then(Commands.argument("player", GameProfileArgument.gameProfile()).requires(requirements.check(PermissionNodeHandler.CMD_LIST_ALL, true))
                         .executes(cmd -> ListClaimCommand.listClaims(cmd, GameProfileArgument.getGameProfiles(cmd, "player")))))
-                .then(Commands.literal("listAdminClaims").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_ADMIN_LIST, true)).executes(ListClaimCommand::listAdminClaims));
+                .then(Commands.literal("listAdminClaims").requires(requirements.check(PermissionNodeHandler.CMD_ADMIN_LIST, true)).executes(ListClaimCommand::listAdminClaims));
     }
 
     private static int listClaims(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

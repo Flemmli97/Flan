@@ -16,9 +16,9 @@ import io.github.flemmli97.flan.claim.attachment.ClaimAllowListKey;
 import io.github.flemmli97.flan.config.ConfigHandler;
 import io.github.flemmli97.flan.player.PlayerClaimData;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +41,7 @@ public class CommandHelpers {
     private static final Pattern ALLOWED = Pattern.compile("[a-zA-Z0-9_+.-]+");
 
     public static CompletableFuture<Suggestions> claimSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder build, UUID owner) {
-        return SharedSuggestionProvider.suggest(ClaimStorage.get(context.getSource().getLevel()).allClaimsFromPlayer(owner)
+        return SuggestionContext.suggest(ClaimStorage.get(context.getSource().getLevel()).allClaimsFromPlayer(owner)
                 .stream().map(claim -> claim.getClaimName().isEmpty() ? claim.getClaimID().toString() : claim.getClaimName()).collect(Collectors.toList()), build);
     }
 
@@ -65,7 +65,7 @@ public class CommandHelpers {
             if (!group || !perm.global)
                 allowedPerms.add(perm.getId().toString());
         }
-        return SharedSuggestionProvider.suggest(allowedPerms, build);
+        return SuggestionContext.suggest(allowedPerms, build);
     }
 
     public static CompletableFuture<Suggestions> groupSuggestion(CommandContext<CommandSourceStack> context, SuggestionsBuilder build) throws CommandSyntaxException {
@@ -81,7 +81,7 @@ public class CommandHelpers {
                 continue;
             list.set(i, '\"' + list.get(i) + '\"');
         }
-        return SharedSuggestionProvider.suggest(list, build);
+        return SuggestionContext.suggest(list, build);
     }
 
     public static CompletableFuture<Suggestions> personalGroupSuggestion(CommandContext<CommandSourceStack> context, SuggestionsBuilder build) throws CommandSyntaxException {
@@ -93,7 +93,7 @@ public class CommandHelpers {
                 continue;
             list.set(i, '\"' + list.get(i) + '\"');
         }
-        return SharedSuggestionProvider.suggest(list, build);
+        return SuggestionContext.suggest(list, build);
     }
 
     public static <T extends Enum<T>> T parseEnum(Class<T> clss, String name, T fallback) {
@@ -104,14 +104,14 @@ public class CommandHelpers {
         }
     }
 
-    public static <T extends Enum<T>> CompletableFuture<Suggestions> enumSuggestion(Class<T> clss, SuggestionsBuilder build) {
-        return SharedSuggestionProvider.suggest(Stream.of(clss.getEnumConstants()).map(Object::toString), build);
+    public static <T extends Enum<T>> String[] enumSuggestion(Class<T> clss) {
+        return Stream.of(clss.getEnumConstants()).map(Object::toString).toArray(String[]::new);
     }
 
     @SuppressWarnings("unchecked")
-    public static <T> ResourceOrTagKeyArgument.Result<T> getRegistryType(CommandContext<CommandSourceStack> context, String name, ResourceKey<Registry<T>> registryKey) throws CommandSyntaxException {
-        ResourceOrTagKeyArgument.Result<?> result = (ResourceOrTagKeyArgument.Result<T>) context.getArgument(name, ResourceOrTagKeyArgument.Result.class);
-        Optional<ResourceOrTagKeyArgument.Result<T>> optional = result.cast(registryKey);
+    public static <T> ResourceOrTagArgument.Result<T> getRegistryType(CommandContext<CommandSourceStack> context, String name, ResourceKey<Registry<T>> registryKey) throws CommandSyntaxException {
+        ResourceOrTagArgument.Result<?> result = (ResourceOrTagArgument.Result<T>) context.getArgument(name, ResourceOrTagArgument.Result.class);
+        Optional<ResourceOrTagArgument.Result<T>> optional = result.cast(registryKey);
         return optional.orElseThrow(() -> new DynamicCommandExceptionType((object) ->
                 ClaimUtils.translatedText("No such entry %1$s", object)).create(result));
     }
@@ -124,6 +124,6 @@ public class CommandHelpers {
         if (claim != null && claim.canInteract(player, BuiltinPermission.EDITPERMS, player.blockPosition())) {
             list = claim.allowedEntries().get(key).asString();
         }
-        return SharedSuggestionProvider.suggest(list, build);
+        return SuggestionContext.suggest(list, build);
     }
 }

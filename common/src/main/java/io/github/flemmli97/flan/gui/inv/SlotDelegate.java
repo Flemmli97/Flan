@@ -9,7 +9,7 @@ public class SlotDelegate extends Slot {
     private final int index;
 
     public SlotDelegate(SeparateInvImpl inventory, int index, int x, int y) {
-        super(inventory, index, x, y);
+        super(inventory, index, x, y, Section.CONTAINER);
         this.index = index;
     }
 

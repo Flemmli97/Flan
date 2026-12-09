@@ -24,8 +24,8 @@ import java.util.Collection;
 
 public class TransferClaimCommand {
 
-    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder) {
-        builder.then(Commands.literal("transferClaim").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_TRANSFER)).then(Commands.argument("player", GameProfileArgument.gameProfile()).executes(TransferClaimCommand::transferClaim)));
+    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder, CommandClaim.Requirements<CommandSourceStack> requirements) {
+        builder.then(Commands.literal("transferClaim").requires(requirements.check(PermissionNodeHandler.CMD_TRANSFER)).then(Commands.argument("player", GameProfileArgument.gameProfile()).executes(TransferClaimCommand::transferClaim)));
     }
 
     private static int transferClaim(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

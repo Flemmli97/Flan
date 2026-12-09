@@ -27,12 +27,12 @@ import java.util.List;
 
 public class DeleteClaimCommand {
 
-    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder) {
-        builder.then(Commands.literal("delete").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_DELETE)).executes(DeleteClaimCommand::deleteClaim))
-                .then(Commands.literal("deleteAll").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_DELETE_ALL)).executes(DeleteClaimCommand::deleteAllClaim))
-                .then(Commands.literal("deleteSubClaim").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_DELETE_SUB)).executes(DeleteClaimCommand::deleteSubClaim))
-                .then(Commands.literal("deleteAllSubClaims").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_DELETE_SUB_ALL)).executes(DeleteClaimCommand::deleteAllSubClaim))
-                .then(Commands.literal("adminDelete").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_ADMIN_DELETE, true)).executes(DeleteClaimCommand::adminDelete)
+    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder, CommandClaim.Requirements<CommandSourceStack> requirements) {
+        builder.then(Commands.literal("delete").requires(requirements.check(PermissionNodeHandler.CMD_DELETE)).executes(DeleteClaimCommand::deleteClaim))
+                .then(Commands.literal("deleteAll").requires(requirements.check(PermissionNodeHandler.CMD_DELETE_ALL)).executes(DeleteClaimCommand::deleteAllClaim))
+                .then(Commands.literal("deleteSubClaim").requires(requirements.check(PermissionNodeHandler.CMD_DELETE_SUB)).executes(DeleteClaimCommand::deleteSubClaim))
+                .then(Commands.literal("deleteAllSubClaims").requires(requirements.check(PermissionNodeHandler.CMD_DELETE_SUB_ALL)).executes(DeleteClaimCommand::deleteAllSubClaim))
+                .then(Commands.literal("adminDelete").requires(requirements.check(PermissionNodeHandler.CMD_ADMIN_DELETE, true)).executes(DeleteClaimCommand::adminDelete)
                         .then(Commands.literal("all").then(Commands.argument("players", GameProfileArgument.gameProfile())
                                 .executes(DeleteClaimCommand::adminDeleteAll))));
     }

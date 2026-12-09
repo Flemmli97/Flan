@@ -36,7 +36,6 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,7 +74,7 @@ public class FlanFabric implements ModInitializer {
                 PlayerEvents.onJoinLevel(player);
             }
         });
-        CommandRegistrationCallback.EVENT.register((dispatcher, reg, env) -> CommandClaim.register(dispatcher, reg, env == Commands.CommandSelection.DEDICATED));
+        CommandRegistrationCallback.EVENT.register((dispatcher, reg, env) -> CommandClaim.register(dispatcher, CommandClaim.Requirements.VANILLA));
 
         DataResourceLoader.get().registerReloadListener(PermissionManager.ID.identifier(), PermissionManager::create);
         DataResourceLoader.get().registerReloadListener(InteractionOverrideManager.ID.identifier(), InteractionOverrideManager::create);

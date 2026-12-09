@@ -38,7 +38,7 @@ public abstract class ServerOnlyScreenHandler<T> extends AbstractContainerMenu {
 
         for (n = 0; n < 3; ++n) {
             for (m = 0; m < 9; ++m) {
-                this.addSlot(new Slot(playerInventory, m + n * 9 + 9, 8 + m * 18, 103 + n * 18 + i) {
+                this.addSlot(new Slot(playerInventory, m + n * 9 + 9, 8 + m * 18, 103 + n * 18 + i, Slot.Section.INVENTORY) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -53,7 +53,7 @@ public abstract class ServerOnlyScreenHandler<T> extends AbstractContainerMenu {
         }
 
         for (n = 0; n < 9; ++n) {
-            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 161 + i) {
+            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 161 + i, Slot.Section.INVENTORY) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;

@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.flemmli97.flan.claim.ClaimUtils;
+import io.github.flemmli97.flan.commands.CommandClaim;
 import io.github.flemmli97.flan.config.ConfigHandler;
 import io.github.flemmli97.flan.platform.integration.permissions.PermissionNodeHandler;
 import io.github.flemmli97.flan.player.PlayerClaimData;
@@ -21,9 +22,9 @@ import java.util.List;
 
 public class UnlockDropsCommand {
 
-    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder) {
+    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder, CommandClaim.Requirements<CommandSourceStack> requirements) {
         builder.then(Commands.literal("unlockDrops").executes(UnlockDropsCommand::unlockDrops)
-                .then(Commands.argument("players", GameProfileArgument.gameProfile()).requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_UNLOCK_ALL, true)).executes(UnlockDropsCommand::unlockDropsPlayers)));
+                .then(Commands.argument("players", GameProfileArgument.gameProfile()).requires(requirements.check(PermissionNodeHandler.CMD_UNLOCK_ALL, true)).executes(UnlockDropsCommand::unlockDropsPlayers)));
     }
 
     private static int unlockDrops(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

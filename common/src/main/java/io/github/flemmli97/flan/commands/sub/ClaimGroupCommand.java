@@ -1,7 +1,7 @@
 package io.github.flemmli97.flan.commands.sub;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -16,8 +16,9 @@ import io.github.flemmli97.flan.player.PlayerClaimData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
@@ -27,19 +28,19 @@ import java.util.List;
 
 public class ClaimGroupCommand {
 
-    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder) {
-        builder.then(Commands.literal("group").requires(src -> PermissionNodeHandler.INSTANCE.perm(src, PermissionNodeHandler.CMD_GROUP))
-                .then(Commands.literal("add").then(Commands.argument("group", StringArgumentType.string()).executes(ClaimGroupCommand::addGroup)))
-                .then(Commands.literal("remove").then(Commands.argument("group", StringArgumentType.string())
-                        .suggests(CommandHelpers::groupSuggestion).executes(ClaimGroupCommand::removeGroup)))
+    public static <T extends ArgumentBuilder<CommandSourceStack, T>> void register(ArgumentBuilder<CommandSourceStack, T> builder, CommandClaim.Requirements<CommandSourceStack> requirements) {
+        builder.then(Commands.literal("group").requires(requirements.check(PermissionNodeHandler.CMD_GROUP))
+                .then(Commands.literal("add").then(Commands.argument("group", StringArgument.string()).executes(ClaimGroupCommand::addGroup)))
+                .then(Commands.literal("remove").then(Commands.argument("group", StringArgument.string())
+                        .suggests(CommandClaim.wrap(CommandHelpers::groupSuggestion)).executes(ClaimGroupCommand::removeGroup)))
                 .then(Commands.literal("players")
-                        .then(Commands.literal("add").then(Commands.argument("group", StringArgumentType.word()).suggests(CommandHelpers::groupSuggestion)
+                        .then(Commands.literal("add").then(Commands.argument("group", StringArgument.word()).suggests(CommandClaim.wrap(CommandHelpers::groupSuggestion))
                                 .then(Commands.argument("players", GameProfileArgument.gameProfile()).executes(ClaimGroupCommand::addPlayer)
                                         .then(Commands.literal("overwrite").executes(ClaimGroupCommand::forceAddPlayer)))))
-                        .then(Commands.literal("remove").then(Commands.argument("group", StringArgumentType.word()).suggests(CommandHelpers::groupSuggestion)
-                                .then(Commands.argument("players", GameProfileArgument.gameProfile()).suggests((context, build) -> {
+                        .then(Commands.literal("remove").then(Commands.argument("group", StringArgument.word()).suggests(CommandClaim.wrap(CommandHelpers::groupSuggestion))
+                                .then(Commands.argument("players", GameProfileArgument.gameProfile()).suggests(CommandClaim.wrap((context, build) -> {
                                     ServerPlayer player = context.getSource().getPlayerOrException();
-                                    String group = StringArgumentType.getString(context, "group");
+                                    String group = StringArgument.getString(context, "group");
                                     List<String> list = new ArrayList<>();
                                     CommandSourceStack src = context.getSource();
                                     ClaimStorage storage = ClaimStorage.get(src.getLevel());
@@ -47,8 +48,8 @@ public class ClaimGroupCommand {
                                     if (claim != null && claim.canInteract(src.getPlayerOrException(), BuiltinPermission.EDITPERMS, src.getPlayerOrException().blockPosition())) {
                                         list = claim.playersFromGroup(player.level().getServer(), group).stream().map(NameAndId::name).toList();
                                     }
-                                    return SharedSuggestionProvider.suggest(list, build);
-                                }).executes(ClaimGroupCommand::removePlayer))))));
+                                    return SuggestionContext.suggest(list, build);
+                                })).executes(ClaimGroupCommand::removePlayer))))));
     }
 
     private static int addGroup(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -61,7 +62,7 @@ public class ClaimGroupCommand {
 
     private static int modifyGroup(CommandContext<CommandSourceStack> context, boolean remove) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String group = StringArgumentType.getString(context, "group");
+        String group = StringArgument.getString(context, "group");
         Claim claim = CommandClaim.fromContext(context);
         if (claim == null) {
             context.getSource().sendFailure(ClaimUtils.translatedText("flan.noClaim", ChatFormatting.DARK_RED));
@@ -95,12 +96,12 @@ public class ClaimGroupCommand {
     }
 
     private static int forceAddPlayer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        String group = StringArgumentType.getString(context, "group");
+        String group = StringArgument.getString(context, "group");
         return modifyPlayer(context, group, true);
     }
 
     private static int addPlayer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        String group = StringArgumentType.getString(context, "group");
+        String group = StringArgument.getString(context, "group");
         return modifyPlayer(context, group, false);
     }
 
