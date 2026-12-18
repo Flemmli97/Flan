@@ -2,7 +2,6 @@ package io.github.flemmli97.flan.platform.integration.permissions;
 
 import dev.ftb.mods.ftbranks.api.FTBRanksAPI;
 import io.github.flemmli97.flan.Flan;
-import io.github.flemmli97.flan.config.ConfigHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
@@ -10,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.permissions.PermissionSetSupplier;
 
 import java.util.function.Predicate;
@@ -78,18 +76,8 @@ public interface PermissionNodeHandler {
             "io.github.flemmli97.flan.fabric.platform.integration.permissions.PermissionNodeHandlerImpl",
             "io.github.flemmli97.flan.neoforge.platform.integration.permissions.PermissionNodeHandlerImpl");
 
-    static PermissionLevel permissionOfLevel(int level) {
-        return PermissionLevel.byId(Math.clamp(level, 0, PermissionLevel.OWNERS.id()));
-    }
-
     static <T extends PermissionSetSupplier> Predicate<T> adminCheck() {
-        // Commands loaded and verified before datapacks and before configs so this technically also doesnt work
-        return Commands.hasPermission(new PermissionCheck.Require(
-                new Permission.HasCommandLevel(PermissionNodeHandler.permissionOfLevel(2))));
-    }
-
-    static boolean hasPermissionOfLevel(PermissionSet set, int level) {
-        return set.hasPermission(new Permission.HasCommandLevel(permissionOfLevel(level)));
+        return Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)));
     }
 
     static String nodeFromId(Identifier id) {
@@ -102,14 +90,14 @@ public interface PermissionNodeHandler {
 
     default boolean perm(CommandSourceStack src, Identifier perm, boolean adminCmd) {
         if (!Flan.ftbRanks || !(src.getEntity() instanceof ServerPlayer player))
-            return !adminCmd || hasPermissionOfLevel(src.permissions(), ConfigHandler.CONFIG.permissionLevel);
-        return FTBRanksAPI.getPermissionValue(player, nodeFromId(perm)).asBoolean().orElse(!adminCmd || hasPermissionOfLevel(player.permissions(), ConfigHandler.CONFIG.permissionLevel));
+            return !adminCmd || adminCheck().test(src);
+        return FTBRanksAPI.getPermissionValue(player, nodeFromId(perm)).asBoolean().orElse(!adminCmd || adminCheck().test(player::permissions));
     }
 
     default boolean perm(ServerPlayer src, Identifier perm, boolean adminCmd) {
         if (!Flan.ftbRanks)
-            return !adminCmd || hasPermissionOfLevel(src.permissions(), ConfigHandler.CONFIG.permissionLevel);
-        return FTBRanksAPI.getPermissionValue(src, nodeFromId(perm)).asBoolean().orElse(!adminCmd || hasPermissionOfLevel(src.permissions(), ConfigHandler.CONFIG.permissionLevel));
+            return !adminCmd || adminCheck().test(src::permissions);
+        return FTBRanksAPI.getPermissionValue(src, nodeFromId(perm)).asBoolean().orElse(!adminCmd || adminCheck().test(src::permissions));
     }
 
     default boolean permBelowEqVal(ServerPlayer src, Identifier perm, int val, int fallback) {

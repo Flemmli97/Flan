@@ -413,7 +413,7 @@ public class Claim implements IPermissionContainer {
             return true;
         if (PlayerClaimData.get(player).isAdminIgnoreClaim())
             return !this.isAdminClaim() || PermissionNodeHandler.INSTANCE.perm(player, PermissionNodeHandler.ADMIN_BYPASS, true);
-        return this.isAdminClaim() && PermissionNodeHandler.hasPermissionOfLevel(player.permissions(), ConfigHandler.CONFIG.permissionLevel);
+        return this.isAdminClaim() && PermissionNodeHandler.adminCheck().test(player::permissions);
     }
 
     /**

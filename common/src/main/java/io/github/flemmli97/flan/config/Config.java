@@ -63,7 +63,6 @@ public class Config {
     public int claimDisplayTime = 600;
     public boolean particleDisplay = false;
     public boolean claimDisplayActionBar = false;
-    public int permissionLevel = 2;
 
     public boolean autoClaimStructures;
 
@@ -214,7 +213,6 @@ public class Config {
             this.claimDisplayTime = ConfigHandler.fromJson(obj, "claimDisplayTime", this.claimDisplayTime);
             this.particleDisplay = ConfigHandler.fromJson(obj, "particleDisplay", this.particleDisplay);
             this.claimDisplayActionBar = ConfigHandler.fromJson(obj, "claimDisplayActionBar", this.claimDisplayActionBar);
-            this.permissionLevel = ConfigHandler.fromJson(obj, "permissionLevel", this.permissionLevel);
 
             this.autoClaimStructures = ConfigHandler.fromJson(obj, "autoClaimStructures", this.autoClaimStructures);
 
@@ -331,7 +329,6 @@ public class Config {
         obj.addProperty("claimDisplayTime", this.claimDisplayTime);
         obj.addProperty("particleDisplay", this.particleDisplay);
         obj.addProperty("claimDisplayActionBar", this.claimDisplayActionBar);
-        obj.addProperty("permissionLevel", this.permissionLevel);
 
         obj.addProperty("autoClaimStructures", this.autoClaimStructures);
 

@@ -168,5 +168,10 @@ public class CommandClaim {
         }
 
         Predicate<T> check(Identifier node, boolean admin);
+
+        @SuppressWarnings("unchecked")
+        default <S> Requirements<S> cast() {
+            return (Requirements<S>) this;
+        }
     }
 }

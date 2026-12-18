@@ -13,7 +13,6 @@ import io.github.flemmli97.flan.claim.ClaimUtils;
 import io.github.flemmli97.flan.claim.attachment.ClaimAllowListKey;
 import io.github.flemmli97.flan.commands.CommandClaim;
 import io.github.flemmli97.flan.commands.CommandHelpers;
-import io.github.flemmli97.flan.config.ConfigHandler;
 import io.github.flemmli97.flan.platform.integration.permissions.PermissionNodeHandler;
 import io.github.flemmli97.flan.player.PlayerClaimData;
 import net.minecraft.ChatFormatting;
@@ -41,7 +40,7 @@ public class AllowListCommand {
      * This does mean the key will be available during suggestion though
      */
     private static boolean hasPermission(ClaimAllowListKey<?> key, CommandContext<CommandSourceStack> ctx) {
-        return key.admin() || PermissionNodeHandler.hasPermissionOfLevel(ctx.getSource().permissions(), ConfigHandler.CONFIG.permissionLevel)
+        return key.admin() || PermissionNodeHandler.adminCheck().test(ctx.getSource())
                 || (!ctx.getSource().isPlayer() || PlayerClaimData.get(ctx.getSource().getPlayer()).isAdminIgnoreClaim());
     }
 

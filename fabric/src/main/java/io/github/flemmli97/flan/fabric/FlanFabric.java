@@ -34,11 +34,14 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.fabric.api.resource.v1.DataResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -49,6 +52,9 @@ import net.minecraft.world.phys.BlockHitResult;
 public class FlanFabric implements ModInitializer {
 
     public static final Identifier EVENT_PHASE = Identifier.fromNamespaceAndPath("flan", "events");
+
+    public static final CommandClaim.Requirements<PermissionContextOwner> CHECK = (node, admin) ->
+            admin ? PermissionPredicates.require(node, PermissionLevel.GAMEMASTERS) : PermissionPredicates.require(node);
 
     @Override
     public void onInitialize() {
@@ -74,12 +80,11 @@ public class FlanFabric implements ModInitializer {
                 PlayerEvents.onJoinLevel(player);
             }
         });
-        CommandRegistrationCallback.EVENT.register((dispatcher, reg, env) -> CommandClaim.register(dispatcher, CommandClaim.Requirements.VANILLA));
+        CommandRegistrationCallback.EVENT.register((dispatcher, reg, env) -> CommandClaim.register(dispatcher, CHECK.cast()));
 
         DataResourceLoader.get().registerReloadListener(PermissionManager.ID.identifier(), PermissionManager::create);
         DataResourceLoader.get().registerReloadListener(InteractionOverrideManager.ID.identifier(), InteractionOverrideManager::create);
 
-        Flan.permissionAPI = FabricLoader.getInstance().isModLoaded("fabric-permissions-api-v0");
         Flan.playerAbilityLib = FabricLoader.getInstance().isModLoaded("playerabilitylib");
         Flan.ftbRanks = FabricLoader.getInstance().isModLoaded("ftbranks");
         Flan.ftbChunks = FabricLoader.getInstance().isModLoaded("ftbchunks");
