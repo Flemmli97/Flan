@@ -4,8 +4,10 @@ import io.github.flemmli97.flan.api.permission.BuiltinPermission;
 import io.github.flemmli97.flan.claim.Claim;
 import io.github.flemmli97.flan.claim.ClaimStorage;
 import io.github.flemmli97.flan.claim.attachment.ClaimAllowListKey;
+import io.github.flemmli97.flan.event.PlayerEvents;
 import io.github.flemmli97.flan.utils.IOwnedItem;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.allay.AllayAi;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -15,6 +17,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Optional;
+import java.util.UUID;
 
 @Mixin(Allay.class)
 public abstract class AllayMixin {
@@ -37,7 +42,15 @@ public abstract class AllayMixin {
 
     @Inject(method = "pickUpItem", at = @At("HEAD"), cancellable = true)
     private void onPickupItem(ServerLevel level, ItemEntity itemEntity, CallbackInfo info) {
-        if (AllayAi.getLikedPlayer((Allay) (Object) this).map(p -> {
+        Optional<ServerPlayer> likedPlayer = AllayAi.getLikedPlayer((Allay) (Object) this);
+        if (PlayerEvents.isDeathItemLocked(itemEntity)) {
+            UUID deathPlayer = ((IOwnedItem) itemEntity).flan$getDeathPlayer();
+            if (likedPlayer.map(p -> !p.getUUID().equals(deathPlayer)).orElse(true)) {
+                info.cancel();
+            }
+            return;
+        }
+        if (likedPlayer.map(p -> {
             IOwnedItem ownedItem = (IOwnedItem) itemEntity;
             if (p.getUUID().equals(ownedItem.flan$getPlayerOrigin()))
                 return false;

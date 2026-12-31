@@ -23,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -36,6 +37,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableFeaturePlacerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.UUID;
 
 public class PlayerEvents {
 
@@ -121,10 +124,9 @@ public class PlayerEvents {
             if (entity instanceof ItemEntity itemEntity) {
                 IOwnedItem ownedItem = (IOwnedItem) entity;
                 if (ownedItem.flan$getDeathPlayer() != null) {
-                    ServerPlayer other = sPlayer.level().getServer().getPlayerList().getPlayer(ownedItem.flan$getDeathPlayer());
-                    if (other == null)
-                        return false;
-                    return ownedItem.flan$getDeathPlayer().equals(player.getUUID()) || PlayerClaimData.get(other).deathItemsUnlocked();
+                    if (ownedItem.flan$getDeathPlayer().equals(player.getUUID()))
+                        return true;
+                    return !isDeathItemLocked(itemEntity);
                 }
                 if (sPlayer.getUUID().equals(ownedItem.flan$getPlayerOrigin()))
                     return true;
@@ -140,6 +142,19 @@ public class PlayerEvents {
             }
         }
         return true;
+    }
+
+    public static boolean isDeathItemLocked(ItemEntity itemEntity) {
+        if (!(itemEntity.level() instanceof ServerLevel level))
+            return false;
+        UUID deathPlayer = ((IOwnedItem) itemEntity).flan$getDeathPlayer();
+        if (deathPlayer == null)
+            return false;
+        MinecraftServer server = level.getServer();
+        if (server == null)
+            return true;
+        ServerPlayer other = server.getPlayerList().getPlayer(deathPlayer);
+        return other == null || !PlayerClaimData.get(other).deathItemsUnlocked();
     }
 
     public static boolean canDropItem(Player player, ItemStack stack) {
