@@ -32,6 +32,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.cubemob.SulfurCube;
@@ -175,6 +176,9 @@ public class EntityInteractEvents {
     }
 
     public static boolean preventDamage(Entity entity, DamageSource source) {
+        if (entity instanceof ItemEntity item && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && PlayerEvents.isDeathItemLocked(item)) {
+            return true;
+        }
         if (entity instanceof Player) {
             IPermissionContainer claim = ClaimStorage.get((ServerLevel) entity.level()).getForPermissionCheck(entity.blockPosition());
             if (claim instanceof Claim real && real.allowedEntries().get(ClaimAllowListKey.DAMAGE_TYPES)

@@ -24,6 +24,7 @@
     "FireBlockMixin",
     "FluidMixin",
     "GiveCommandMixin",
+    "HopperBlockEntityMixin",
     "IHungerAccessor",
     "ILecternBlockValues",
     "IPersistentProjectileVars",
